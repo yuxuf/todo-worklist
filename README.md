@@ -99,64 +99,7 @@ vercel
 
 命令行方式同样需要配置上面两个环境变量，Vercel 会提示输入。
 
-### 方式 C：Netlify Drop（收不到短信验证码时推荐，免 git、免命令行）
-
-Vercel 注册需要手机短信验证，大陆号码经常收不到。这条路完全不需要短信、不需要 git、不需要装任何命令行工具：
-
-```bash
-npm run build
-```
-
-`npm run build` 会把 `.env` 里的 Supabase 配置写进产物。然后：
-
-1. 打开 https://app.netlify.com/drop（用邮箱注册即可，只需要邮箱验证码）。
-2. 把 `dist` 文件夹整个拖进上传框。
-3. 等待上传完成，页面会直接给出形如 `https://xxx.netlify.app` 的网址，电脑和手机都能打开。
-
-注意：`dist` 里的 JS 已内联 Supabase 的 anon key（前端应用本来就是公开的），不要把该目录发到公开渠道。
-
-### 方式 D：GitHub Pages
-
-同样不需要短信。把代码推到 GitHub 后，在仓库 **Settings → Pages** 里把 Source 选为 **GitHub Actions**，并新增工作流（仓库根目录 `.github/workflows/deploy.yml`）：
-
-```yaml
-name: deploy-pages
-on:
-  push:
-    branches: [main]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
-```
-
-两个变量在仓库 **Settings → Secrets and variables → Actions** 里配置为 Repository secrets。
-
 ## 四、常见问题
-
-**收不到 Vercel 的手机短信验证码**
-Vercel 注册必须完成手机号验证，且反复点「重新发送」会被临时锁号 12 小时。不要继续重试，直接改用上面的**方式 C（Netlify Drop）**或**方式 D（GitHub Pages）**，两者都不需要手机验证。
 
 **页面提示「还没有连接数据库」**
 环境变量没配或没生效。检查 `.env` 是否存在、变量名是否为 `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`，改完必须重启 `npm run dev`（Vercel 上则需要重新部署）。
