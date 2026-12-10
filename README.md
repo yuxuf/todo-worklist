@@ -1,19 +1,19 @@
-# 待办工作清单 · 在线维护工具
+# 待办日志清单 · 在线维护工具
 
-把原来的 `待办工作表.xlsx` 变成一个可在浏览器里直接维护的待办清单：
+把原来的 `待办日志表.xlsx` 变成一个可在浏览器里直接维护的待办清单：
 **电脑和手机打开同一个网址即可增删改查**，数据保存在 Supabase（PostgreSQL）云数据库，部署在 Vercel。
 
 ## 功能
 
 | 功能 | 说明 |
 | --- | --- |
-| 任务维护 | 新增 / 编辑 / 删除，字段与原表一致：序号、标题、内容、日期、进度、来源；列表分页（每页 10/20/50 条） |
+| 待办维护 | 新增 / 编辑 / 删除，字段与原表一致：序号、标题、内容、日期、进度、来源；列表分页（每页 10/20/50 条） |
 | 进度约束 | 0%–100%、每 10% 一档，与原 Excel 下拉列表完全一致，并带进度条可视化 |
 | 快速筛选 | 关键词搜索（标题/内容/来源）、按来源筛选、按状态筛选（默认未完成，也可选全部/未开始/进行中/已完成） |
 | 排序 | 按序号 / 日期 / 进度 / 更新时间 |
 | 统计 | 总数、进行中、已完成、逾期（日期早于今天且未完成） |
-| 工作日志 | 按日期登记工作内容、投入工时和关联任务，支持新增 / 编辑 / 删除、筛选及分页（每页 10/20/50 条） |
-| 统计看板 | 日/周/月/累计工时、近 14 天趋势、任务状态分布、来源工时分布、最近日志 |
+| 日志 | 按日期登记日志内容、投入工时和关联待办，支持新增 / 编辑 / 删除、筛选及分页（每页 10/20/50 条） |
+| 统计看板 | 日/周/月/累计工时、近 14 天趋势、待办状态分布、来源工时分布、最近日志 |
 | 多端同步 | 数据存在云端，电脑改完手机刷新即可看到 |
 | 响应式 | 桌面端表格视图，手机端自动切换为卡片视图 |
 
@@ -32,8 +32,8 @@
     ├── main.tsx
     ├── App.tsx             # 视图切换与数据读写
     ├── components/
-    │   ├── TodoForm.tsx          # 新增/编辑任务弹窗
-    │   ├── WorkLogForm.tsx       # 新增/编辑工作日志弹窗
+    │   ├── TodoForm.tsx          # 新增/编辑待办弹窗
+    │   ├── WorkLogForm.tsx       # 新增/编辑日志弹窗
     │   ├── WorkLogPanel.tsx      # 日志列表与筛选
     │   ├── Dashboard.tsx         # 统计看板
     │   └── Pagination.tsx        # 通用分页控件
@@ -63,8 +63,8 @@ npm run dev
 
 1. 打开 https://supabase.com → 注册（GitHub / 邮箱均可）→ **New project**。
 2. 记下 **Database Password**（保存好，后续要用），其余设置保持默认，等待 1–2 分钟创建完成。
-3. **建表**：左侧菜单 → **SQL Editor** → **New query** → 粘贴 `supabase/schema.sql` 的全部内容 → 点右下角 **Run**。已有旧库时同样重新执行一次，脚本会自动补充 `work_logs` 表，不会覆盖原有任务数据。
-4. **写入示例数据（可选）**：同样在 SQL Editor 中粘贴 `supabase/seed.sql` 并执行，即可看到原表中的 3 条任务。
+3. **建表**：左侧菜单 → **SQL Editor** → **New query** → 粘贴 `supabase/schema.sql` 的全部内容 → 点右下角 **Run**。已有旧库时同样重新执行一次，脚本会自动补充 `work_logs` 表，不会覆盖原有待办数据。
+4. **写入示例数据（可选）**：同样在 SQL Editor 中粘贴 `supabase/seed.sql` 并执行，即可看到原表中的 3 条待办。
 5. **取地址和密钥**：左侧菜单 → **Project Settings** → **API**：
    - `Project URL` → 填入 `.env` 的 `VITE_SUPABASE_URL`
    - `Project Publishable key`（老版本叫 `anon public key`）→ 填入 `.env` 的 `VITE_SUPABASE_ANON_KEY`
@@ -124,7 +124,7 @@ npm run build
 
 ### 方式 D：GitHub Pages
 
-同样不需要短信。把代码推到 GitHub 后，在仓库 **Settings → Pages** 里把 Source 选为 **GitHub Actions**，并新增工作流（仓库根目录 `.github/workflows/deploy.yml`）：
+同样不需要短信。把代码推到 GitHub 后，在仓库 **Settings → Pages** 里把 Source 选为 **GitHub Actions**，并新增日志流（仓库根目录 `.github/workflows/deploy.yml`）：
 
 ```yaml
 name: deploy-pages

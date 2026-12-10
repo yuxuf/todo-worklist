@@ -37,11 +37,11 @@ export default function WorkLogForm({ log, todos, saving, onCancel, onSubmit }: 
     e.preventDefault()
     const parsedHours = Number(hours)
     if (!workDate) {
-      setFormError('请选择「工作日期」')
+      setFormError('请选择「日志日期」')
       return
     }
     if (!content.trim()) {
-      setFormError('请填写「工作内容」')
+      setFormError('请填写「日志内容」')
       return
     }
     if (!Number.isFinite(parsedHours) || parsedHours <= 0 || parsedHours > 24) {
@@ -58,9 +58,9 @@ export default function WorkLogForm({ log, todos, saving, onCancel, onSubmit }: 
 
   return (
     <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="modal__dialog" role="dialog" aria-modal="true" aria-label={log ? '编辑工作日志' : '新增工作日志'}>
+      <div className="modal__dialog" role="dialog" aria-modal="true" aria-label={log ? '编辑日志' : '新增日志'}>
         <div className="modal__head">
-          <h2>{log ? '编辑工作日志' : '新增工作日志'}</h2>
+          <h2>{log ? '编辑日志' : '新增日志'}</h2>
           <button type="button" className="modal__close" onClick={onCancel} aria-label="关闭">
             ×
           </button>
@@ -70,7 +70,7 @@ export default function WorkLogForm({ log, todos, saving, onCancel, onSubmit }: 
           <div className="field-row">
             <label className="field">
               <span className="field__label">
-                工作日期 <em>*</em>
+                日志日期 <em>*</em>
               </span>
               <input
                 className="field__input"
@@ -98,9 +98,9 @@ export default function WorkLogForm({ log, todos, saving, onCancel, onSubmit }: 
           </div>
 
           <label className="field">
-            <span className="field__label">关联任务</span>
+            <span className="field__label">关联待办</span>
             <select className="field__input" value={todoId} onChange={(e) => setTodoId(e.target.value)}>
-              <option value="">不关联任务</option>
+              <option value="">不关联待办</option>
               {todos.map((todo) => (
                 <option key={todo.id} value={todo.id}>
                   {todo.seq}. {todo.title}
@@ -111,7 +111,7 @@ export default function WorkLogForm({ log, todos, saving, onCancel, onSubmit }: 
 
           <label className="field">
             <span className="field__label">
-              工作内容 <em>*</em>
+              日志内容 <em>*</em>
             </span>
             <textarea
               className="field__input field__input--area"

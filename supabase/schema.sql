@@ -1,5 +1,5 @@
 -- =============================================================
--- 待办工作清单 · 数据库结构
+-- 待办日志清单 · 数据库结构
 -- 在 Supabase 控制台 → SQL Editor → 新建查询 → 粘贴本文件 → Run
 -- 可重复执行，不会重复建表
 -- =============================================================
@@ -17,7 +17,7 @@ create table if not exists public.todos (
   constraint todos_progress_check check (progress >= 0 and progress <= 100 and progress % 10 = 0)
 );
 
-comment on table public.todos is '日常工作待办清单';
+comment on table public.todos is '日常日志待办清单';
 
 create table if not exists public.work_logs (
   id          uuid        primary key default gen_random_uuid(),
@@ -30,8 +30,8 @@ create table if not exists public.work_logs (
   constraint work_logs_hours_check check (hours > 0 and hours <= 24)
 );
 
-comment on table public.work_logs is '每日工作日志';
-comment on column public.work_logs.todo_id is '关联任务；任务删除后自动置空';
+comment on table public.work_logs is '每日日志';
+comment on column public.work_logs.todo_id is '关联待办；待办删除后自动置空';
 
 create index if not exists todos_seq_idx on public.todos (seq);
 create index if not exists todos_due_date_idx on public.todos (due_date);

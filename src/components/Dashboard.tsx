@@ -4,7 +4,6 @@ import { STATUS_LABEL, statusOf, todayISO, type Status, type Todo, type WorkLog 
 interface Props {
   todos: Todo[]
   logs: WorkLog[]
-  onViewLogs: () => void
 }
 
 function shiftDays(iso: string, days: number) {
@@ -29,7 +28,7 @@ function formatHours(hours: number) {
 
 const STATUS_ORDER: Status[] = ['notstarted', 'doing', 'done']
 
-export default function Dashboard({ todos, logs, onViewLogs }: Props) {
+export default function Dashboard({ todos, logs }: Props) {
   const today = todayISO()
   const monday = weekStart(today)
   const monthPrefix = today.slice(0, 7)
@@ -87,16 +86,6 @@ export default function Dashboard({ todos, logs, onViewLogs }: Props) {
 
   return (
     <section className="dashboard">
-      <div className="panel__head">
-        <div>
-          <h2>统计看板</h2>
-          <p>任务状态与工作投入一目了然</p>
-        </div>
-        <button className="btn" onClick={onViewLogs}>
-          查看全部日志
-        </button>
-      </div>
-
       <div className="metric-grid">
         <div className="metric">
           <span className="metric__label">今日工时</span>
@@ -121,7 +110,7 @@ export default function Dashboard({ todos, logs, onViewLogs }: Props) {
       </div>
 
       <div className="summary-line">
-        <span>任务 <b>{todos.length}</b> 项</span>
+        <span>待办<b>{todos.length}</b> 项</span>
         <span>日志 <b>{summary.count}</b> 条</span>
         <span>记录天数 <b>{summary.days}</b> 天</span>
         <span>日均工时 <b>{summary.days ? formatHours(summary.total / summary.days) : '0'}</b> 小时</span>
@@ -150,9 +139,9 @@ export default function Dashboard({ todos, logs, onViewLogs }: Props) {
         </div>
 
         <div className="card">
-          <h3>任务状态分布</h3>
+          <h3>待办状态分布</h3>
           {todos.length === 0 ? (
-            <p className="state">暂无任务数据</p>
+            <p className="state">暂无待办数据</p>
           ) : (
             <>
               <div className="distribution">
@@ -204,7 +193,7 @@ export default function Dashboard({ todos, logs, onViewLogs }: Props) {
         </div>
 
         <div className="card">
-          <h3>最近工作日志</h3>
+          <h3>最近日志</h3>
           {recentLogs.length === 0 ? (
             <p className="state">暂无日志数据</p>
           ) : (

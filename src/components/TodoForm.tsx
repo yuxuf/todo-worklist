@@ -53,9 +53,9 @@ export default function TodoForm({ todo, sources, saving, onCancel, onSubmit }: 
 
   return (
     <div className="modal" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="modal__dialog" role="dialog" aria-modal="true" aria-label={todo ? '编辑任务' : '新增任务'}>
+      <div className="modal__dialog" role="dialog" aria-modal="true" aria-label={todo ? '编辑待办' : '新增待办'}>
         <div className="modal__head">
-          <h2>{todo ? '编辑任务' : '新增任务'}</h2>
+          <h2>{todo ? '编辑待办' : '新增待办'}</h2>
           <button type="button" className="modal__close" onClick={onCancel} aria-label="关闭">
             ×
           </button>
@@ -119,7 +119,7 @@ export default function TodoForm({ todo, sources, saving, onCancel, onSubmit }: 
               className="field__input"
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              placeholder="任务提出方或系统，例如：变电验收项目组"
+              placeholder="待办提出方或系统，例如：变电验收项目组"
               list="source-options"
             />
             <datalist id="source-options">

@@ -1,4 +1,4 @@
-/** 待办任务的数据结构，对应 Supabase 表 public.todos */
+/** 待办待办的数据结构，对应 Supabase 表 public.todos */
 
 export interface Todo {
   id: string
@@ -12,7 +12,7 @@ export interface Todo {
   due_date: string | null
   /** 进度百分比，0-100，步长 10 */
   progress: number
-  /** 来源（任务提出方或系统） */
+  /** 来源（待办提出方或系统） */
   source: string | null
   created_at: string
   updated_at: string
@@ -27,14 +27,14 @@ export interface TodoDraft {
   source: string
 }
 
-/** 工作日志的数据结构，对应 Supabase 表 public.work_logs */
+/** 日志的数据结构，对应 Supabase 表 public.work_logs */
 export interface WorkLog {
   id: string
-  /** 工作日期 yyyy-mm-dd */
+  /** 日志日期 yyyy-mm-dd */
   work_date: string
-  /** 关联任务 ID；任务删除后为 null */
+  /** 关联待办ID；待办删除后为 null */
   todo_id: string | null
-  /** 工作内容 */
+  /** 日志内容 */
   content: string
   /** 投入工时，允许一位小数 */
   hours: number
@@ -42,7 +42,7 @@ export interface WorkLog {
   updated_at: string
 }
 
-/** 新增 / 编辑工作日志表单提交的字段 */
+/** 新增 / 编辑日志表单提交的字段 */
 export interface WorkLogDraft {
   work_date: string
   todo_id: string | null

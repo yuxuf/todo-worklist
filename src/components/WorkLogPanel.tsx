@@ -6,7 +6,6 @@ interface Props {
   logs: WorkLog[]
   todos: Todo[]
   loading: boolean
-  onAdd: () => void
   onEdit: (log: WorkLog) => void
   onDelete: (log: WorkLog) => void
 }
@@ -17,7 +16,7 @@ function formatHours(hours: number) {
   return `${hours.toFixed(1).replace(/\.0$/, '')} h`
 }
 
-export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDelete }: Props) {
+export default function WorkLogPanel({ logs, todos, loading, onEdit, onDelete }: Props) {
   const [keyword, setKeyword] = useState('')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -42,7 +41,6 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
       .sort((a, b) => b.work_date.localeCompare(a.work_date) || b.created_at.localeCompare(a.created_at))
   }, [logs, keyword, dateFrom, dateTo, todoFilter, todoById])
 
-  const totalHours = visibleLogs.reduce((sum, log) => sum + log.hours, 0)
   const totalPages = Math.max(1, Math.ceil(visibleLogs.length / pageSize))
   const currentPage = Math.min(page, totalPages)
   const pagedLogs = visibleLogs.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -53,16 +51,6 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
 
   return (
     <section className="panel">
-      <div className="panel__head">
-        <div>
-          <h2>工作日志</h2>
-          <p>共 {visibleLogs.length} 条记录，累计 {formatHours(totalHours)}</p>
-        </div>
-        <button className="btn btn--primary" onClick={onAdd}>
-          ＋ 记录工作
-        </button>
-      </div>
-
       <div className="toolbar">
         <input
           className="control control--search"
@@ -71,8 +59,8 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
             setKeyword(e.target.value)
             setPage(1)
           }}
-          placeholder="搜索日志内容 / 任务 / 来源"
-          aria-label="搜索工作日志"
+          placeholder="搜索日志内容 / 待办/ 来源"
+          aria-label="搜索日志"
         />
         <input
           className="control"
@@ -103,9 +91,9 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
             setTodoFilter(e.target.value)
             setPage(1)
           }}
-          aria-label="按关联任务筛选"
+          aria-label="按关联待办筛选"
         >
-          <option value={ALL}>全部任务</option>
+          <option value={ALL}>全部待办</option>
           {todos.map((todo) => (
             <option key={todo.id} value={todo.id}>
               {todo.seq}. {todo.title}
@@ -119,7 +107,7 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
 
         {!loading && visibleLogs.length === 0 && (
           <div className="state state--empty">
-            <p>{logs.length === 0 ? '还没有工作日志，点击「记录工作」开始登记。' : '没有符合筛选条件的日志。'}</p>
+            <p>{logs.length === 0 ? '还没有日志，点击「记录日志」开始登记。' : '没有符合筛选条件的日志。'}</p>
           </div>
         )}
 
@@ -127,10 +115,10 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
           <table className="table">
             <thead>
               <tr>
-                <th className="table__col-date">工作日期</th>
+                <th className="table__col-date">日志日期</th>
                 <th className="table__col-hours">工时</th>
-                <th>工作内容</th>
-                <th className="table__col-task">关联任务</th>
+                <th>日志内容</th>
+                <th className="table__col-task">关联待办</th>
                 <th className="table__col-actions">操作</th>
               </tr>
             </thead>
@@ -139,14 +127,14 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
                 const task = log.todo_id ? todoById.get(log.todo_id) : undefined
                 return (
                   <tr key={log.id}>
-                    <td data-label="工作日期">{log.work_date}</td>
+                    <td data-label="日志日期">{log.work_date}</td>
                     <td data-label="工时" className="cell-hours">
                       {formatHours(log.hours)}
                     </td>
-                    <td data-label="工作内容" className="cell-content">
+                    <td data-label="日志内容" className="cell-content">
                       {log.content}
                     </td>
-                    <td data-label="关联任务">
+                    <td data-label="关联待办">
                       {task ? (
                         <>
                           <div className="cell-title">{task.title}</div>

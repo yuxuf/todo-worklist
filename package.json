@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "日常工作待办清单 · 在线维护工具（Supabase + Vercel）",
+  "description": "日常日志待办清单 · 在线维护工具（Supabase + Vercel）",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

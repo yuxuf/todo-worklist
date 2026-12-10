@@ -66,6 +66,13 @@ body {
   min-width: 0;
 }
 
+.hero__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
 .hero p {
   margin: 6px 0 0;
   font-size: 13px;
@@ -551,7 +558,7 @@ body {
   padding-top: 4px;
 }
 
-/* ---------- 工作日志 ---------- */
+/* ---------- 日志 ---------- */
 .panel {
   padding: 18px;
   background: var(--surface);
@@ -944,6 +951,11 @@ body {
 
   .hero h1 {
     font-size: 19px;
+  }
+
+  .hero__actions {
+    width: 100%;
+    gap: 10px;
   }
 
   .hero .btn--lg {
