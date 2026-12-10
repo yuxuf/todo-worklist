@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { type Todo, type WorkLog } from '../types'
+import Pagination, { PAGE_SIZES } from './Pagination'
 
 interface Props {
   logs: WorkLog[]
@@ -11,7 +12,6 @@ interface Props {
 }
 
 const ALL = 'all'
-const PAGE_SIZES = [10, 20, 50]
 
 function formatHours(hours: number) {
   return `${hours.toFixed(1).replace(/\.0$/, '')} h`
@@ -172,49 +172,17 @@ export default function WorkLogPanel({ logs, todos, loading, onAdd, onEdit, onDe
         )}
       </div>
 
-      {!loading && visibleLogs.length > 0 && (
-        <div className="pagination">
-          <span className="pagination__total">共 {visibleLogs.length} 条</span>
-          <label className="pagination__size">
-            每页
-            <select
-              className="control"
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value))
-                setPage(1)
-              }}
-              aria-label="每页显示条数"
-            >
-              {PAGE_SIZES.map((size) => (
-                <option key={size} value={size}>
-                  {size} 条
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="pagination__nav">
-            <button
-              className="btn"
-              disabled={currentPage === 1}
-              onClick={() => setPage(currentPage - 1)}
-              aria-label="上一页"
-            >
-              上一页
-            </button>
-            <span className="pagination__page">
-              第 {currentPage} / {totalPages} 页
-            </span>
-            <button
-              className="btn"
-              disabled={currentPage === totalPages}
-              onClick={() => setPage(currentPage + 1)}
-              aria-label="下一页"
-            >
-              下一页
-            </button>
-          </div>
-        </div>
+      {!loading && (
+        <Pagination
+          totalItems={visibleLogs.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size)
+            setPage(1)
+          }}
+        />
       )}
     </section>
   )

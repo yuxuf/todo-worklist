@@ -14,9 +14,10 @@ import TodoForm from './components/TodoForm'
 import WorkLogForm from './components/WorkLogForm'
 import WorkLogPanel from './components/WorkLogPanel'
 import Dashboard from './components/Dashboard'
+import Pagination, { PAGE_SIZES } from './components/Pagination'
 
 type SortKey = 'seq' | 'date' | 'progress' | 'updated'
-type StatusFilter = 'all' | Status
+type StatusFilter = 'all' | 'active' | Status
 type TabKey = 'tasks' | 'logs' | 'dashboard'
 
 const ALL = 'all'
@@ -38,8 +39,10 @@ export default function App() {
 
   const [keyword, setKeyword] = useState('')
   const [sourceFilter, setSourceFilter] = useState<string>(ALL)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('active')
   const [sortKey, setSortKey] = useState<SortKey>('seq')
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0])
 
   const loadData = useCallback(async () => {
     const client = supabase
@@ -188,7 +191,9 @@ export default function App() {
     const keywordLower = keyword.trim().toLowerCase()
     const filtered = todos.filter((todo) => {
       if (sourceFilter !== ALL && (todo.source ?? '') !== sourceFilter) return false
-      if (statusFilter !== ALL && statusOf(todo.progress) !== statusFilter) return false
+      const status = statusOf(todo.progress)
+      if (statusFilter === 'active' && status === 'done') return false
+      if (statusFilter !== ALL && statusFilter !== 'active' && status !== statusFilter) return false
       if (keywordLower) {
         const haystack = `${todo.title} ${todo.content ?? ''} ${todo.source ?? ''}`.toLowerCase()
         if (!haystack.includes(keywordLower)) return false
@@ -211,6 +216,14 @@ export default function App() {
     })
     return sorted
   }, [todos, keyword, sourceFilter, statusFilter, sortKey])
+
+  const totalPages = Math.max(1, Math.ceil(visibleTodos.length / pageSize))
+  const currentPage = Math.min(page, totalPages)
+  const pagedTodos = visibleTodos.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages)
+  }, [page, totalPages])
 
   const today = todayISO()
 
@@ -313,14 +326,20 @@ export default function App() {
         <input
           className="control control--search"
           value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
+          onChange={(e) => {
+            setKeyword(e.target.value)
+            setPage(1)
+          }}
           placeholder="搜索标题 / 内容 / 来源"
           aria-label="搜索"
         />
         <select
           className="control"
           value={sourceFilter}
-          onChange={(e) => setSourceFilter(e.target.value)}
+          onChange={(e) => {
+            setSourceFilter(e.target.value)
+            setPage(1)
+          }}
           aria-label="按来源筛选"
         >
           <option value={ALL}>全部来源</option>
@@ -333,10 +352,14 @@ export default function App() {
         <select
           className="control"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as StatusFilter)
+            setPage(1)
+          }}
           aria-label="按状态筛选"
         >
           <option value={ALL}>全部状态</option>
+          <option value="active">未完成</option>
           <option value="notstarted">{STATUS_LABEL.notstarted}</option>
           <option value="doing">{STATUS_LABEL.doing}</option>
           <option value="done">{STATUS_LABEL.done}</option>
@@ -344,7 +367,10 @@ export default function App() {
         <select
           className="control"
           value={sortKey}
-          onChange={(e) => setSortKey(e.target.value as SortKey)}
+          onChange={(e) => {
+            setSortKey(e.target.value as SortKey)
+            setPage(1)
+          }}
           aria-label="排序方式"
         >
           <option value="seq">按序号排序</option>
@@ -392,7 +418,7 @@ export default function App() {
               </tr>
             </thead>
             <tbody>
-              {visibleTodos.map((todo) => {
+              {pagedTodos.map((todo) => {
                 const overdue = Boolean(todo.due_date && todo.due_date < today && todo.progress < 100)
                 const dueToday = todo.due_date === today && todo.progress < 100
                 const level = todo.progress >= 100 ? 'done' : todo.progress > 0 ? 'doing' : 'none'
@@ -443,6 +469,19 @@ export default function App() {
           </table>
         )}
       </section>
+
+      {!loading && (
+        <Pagination
+          totalItems={visibleTodos.length}
+          page={currentPage}
+          pageSize={pageSize}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size)
+            setPage(1)
+          }}
+        />
+      )}
         </>
       )}
 
