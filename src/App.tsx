@@ -7,49 +7,69 @@ import {
   type Status,
   type Todo,
   type TodoDraft,
+  type WorkLog,
+  type WorkLogDraft,
 } from './types'
 import TodoForm from './components/TodoForm'
+import WorkLogForm from './components/WorkLogForm'
+import WorkLogPanel from './components/WorkLogPanel'
+import Dashboard from './components/Dashboard'
 
 type SortKey = 'seq' | 'date' | 'progress' | 'updated'
 type StatusFilter = 'all' | Status
+type TabKey = 'tasks' | 'logs' | 'dashboard'
 
 const ALL = 'all'
 
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>([])
+  const [workLogs, setWorkLogs] = useState<WorkLog[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
+  const [activeTab, setActiveTab] = useState<TabKey>('tasks')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Todo | null>(null)
   const [saving, setSaving] = useState(false)
+  const [logFormOpen, setLogFormOpen] = useState(false)
+  const [editingLog, setEditingLog] = useState<WorkLog | null>(null)
+  const [logSaving, setLogSaving] = useState(false)
 
   const [keyword, setKeyword] = useState('')
   const [sourceFilter, setSourceFilter] = useState<string>(ALL)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>(ALL)
   const [sortKey, setSortKey] = useState<SortKey>('seq')
 
-  const loadTodos = useCallback(async () => {
+  const loadData = useCallback(async () => {
     const client = supabase
     if (!client) {
       setLoading(false)
       return
     }
     setLoading(true)
-    const { data, error: queryError } = await client.from('todos').select('*').order('seq', { ascending: true })
-    if (queryError) {
-      setError(`读取数据失败：${queryError.message}`)
+    const [todoResult, logResult] = await Promise.all([
+      client.from('todos').select('*').order('seq', { ascending: true }),
+      client.from('work_logs').select('*').order('work_date', { ascending: false }),
+    ])
+    const messages: string[] = []
+    if (todoResult.error) {
+      messages.push(`读取任务失败：${todoResult.error.message}`)
     } else {
-      setTodos((data as Todo[]) ?? [])
-      setError(null)
+      setTodos((todoResult.data as Todo[]) ?? [])
     }
+    if (logResult.error) {
+      messages.push(`读取日志失败：${logResult.error.message}`)
+    } else {
+      setWorkLogs((logResult.data as WorkLog[]) ?? [])
+    }
+    setError(messages.length ? messages.join('；') : null)
     setLoading(false)
   }, [])
 
   useEffect(() => {
-    void loadTodos()
-  }, [loadTodos])
+    void loadData()
+  }, [loadData])
 
   /** 删除后把序号重排为连续的 1..n */
   const renumber = useCallback(async () => {
@@ -89,7 +109,7 @@ export default function App() {
       setFormOpen(false)
       setEditing(null)
       setNotice(editing ? '已更新任务' : '已新增任务')
-      await loadTodos()
+      await loadData()
     }
     setSaving(false)
   }
@@ -104,7 +124,44 @@ export default function App() {
     }
     setNotice('已删除任务')
     await renumber()
-    await loadTodos()
+    await loadData()
+  }
+
+  const handleLogSubmit = async (draft: WorkLogDraft) => {
+    const client = supabase
+    if (!client) return
+    setLogSaving(true)
+    setError(null)
+    const payload = {
+      work_date: draft.work_date,
+      todo_id: draft.todo_id,
+      content: draft.content,
+      hours: draft.hours,
+    }
+    const result = editingLog
+      ? await client.from('work_logs').update(payload).eq('id', editingLog.id)
+      : await client.from('work_logs').insert(payload)
+    if (result.error) {
+      setError(`${editingLog ? '更新' : '新增'}日志失败：${result.error.message}`)
+    } else {
+      setLogFormOpen(false)
+      setEditingLog(null)
+      setNotice(editingLog ? '已更新工作日志' : '已记录工作日志')
+      await loadData()
+    }
+    setLogSaving(false)
+  }
+
+  const handleLogDelete = async (log: WorkLog) => {
+    if (!supabase) return
+    if (!window.confirm(`确认删除 ${log.work_date} 的这条工作日志吗？`)) return
+    const { error: deleteError } = await supabase.from('work_logs').delete().eq('id', log.id)
+    if (deleteError) {
+      setError(`删除日志失败：${deleteError.message}`)
+      return
+    }
+    setNotice('已删除工作日志')
+    await loadData()
   }
 
   const sources = useMemo(() => {
@@ -187,17 +244,71 @@ export default function App() {
           <h1>待办工作清单</h1>
           <p>说明：进度为完成百分比，可按实际推进情况更新；来源登记任务提出方或系统。</p>
         </div>
-        <button
-          className="btn btn--primary btn--lg"
-          onClick={() => {
-            setEditing(null)
-            setFormOpen(true)
-          }}
-        >
-          ＋ 新增任务
-        </button>
+        {activeTab === 'tasks' && (
+          <button
+            className="btn btn--primary btn--lg"
+            onClick={() => {
+              setEditing(null)
+              setFormOpen(true)
+            }}
+          >
+            ＋ 新增任务
+          </button>
+        )}
+        {activeTab === 'logs' && (
+          <button
+            className="btn btn--primary btn--lg"
+            onClick={() => {
+              setEditingLog(null)
+              setLogFormOpen(true)
+            }}
+          >
+            ＋ 记录工作
+          </button>
+        )}
       </header>
 
+      <nav className="tabs" aria-label="功能导航">
+        <button
+          className={`tab${activeTab === 'tasks' ? ' tab--active' : ''}`}
+          aria-current={activeTab === 'tasks' ? 'page' : undefined}
+          onClick={() => setActiveTab('tasks')}
+        >
+          任务清单
+        </button>
+        <button
+          className={`tab${activeTab === 'logs' ? ' tab--active' : ''}`}
+          aria-current={activeTab === 'logs' ? 'page' : undefined}
+          onClick={() => setActiveTab('logs')}
+        >
+          工作日志
+        </button>
+        <button
+          className={`tab${activeTab === 'dashboard' ? ' tab--active' : ''}`}
+          aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+          onClick={() => setActiveTab('dashboard')}
+        >
+          统计看板
+        </button>
+      </nav>
+
+      {error && (
+        <div className="banner banner--error">
+          <span>{error}</span>
+          <button className="btn btn--ghost" onClick={() => void loadData()}>
+            重试
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <div className="banner banner--ok" onClick={() => setNotice(null)}>
+          {notice}
+        </div>
+      )}
+
+      {activeTab === 'tasks' && (
+        <>
       <section className="toolbar">
         <input
           className="control control--search"
@@ -257,21 +368,6 @@ export default function App() {
           逾期 <b>{stats.overdue}</b>
         </span>
       </section>
-
-      {error && (
-        <div className="banner banner--error">
-          <span>{error}</span>
-          <button className="btn btn--ghost" onClick={() => void loadTodos()}>
-            重试
-          </button>
-        </div>
-      )}
-
-      {notice && (
-        <div className="banner banner--ok" onClick={() => setNotice(null)}>
-          {notice}
-        </div>
-      )}
 
       <section className="list">
         {loading && <p className="state">正在加载…</p>}
@@ -347,6 +443,27 @@ export default function App() {
           </table>
         )}
       </section>
+        </>
+      )}
+
+      {activeTab === 'logs' && (
+        <WorkLogPanel
+          logs={workLogs}
+          todos={todos}
+          loading={loading}
+          onAdd={() => {
+            setEditingLog(null)
+            setLogFormOpen(true)
+          }}
+          onEdit={(log) => {
+            setEditingLog(log)
+            setLogFormOpen(true)
+          }}
+          onDelete={(log) => void handleLogDelete(log)}
+        />
+      )}
+
+      {activeTab === 'dashboard' && <Dashboard todos={todos} logs={workLogs} onViewLogs={() => setActiveTab('logs')} />}
 
       {formOpen && (
         <TodoForm
@@ -358,6 +475,19 @@ export default function App() {
             setEditing(null)
           }}
           onSubmit={(draft) => void handleSubmit(draft)}
+        />
+      )}
+
+      {logFormOpen && (
+        <WorkLogForm
+          log={editingLog}
+          todos={todos}
+          saving={logSaving}
+          onCancel={() => {
+            setLogFormOpen(false)
+            setEditingLog(null)
+          }}
+          onSubmit={(draft) => void handleLogSubmit(draft)}
         />
       )}
     </div>

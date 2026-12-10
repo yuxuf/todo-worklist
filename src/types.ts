@@ -27,6 +27,29 @@ export interface TodoDraft {
   source: string
 }
 
+/** 工作日志的数据结构，对应 Supabase 表 public.work_logs */
+export interface WorkLog {
+  id: string
+  /** 工作日期 yyyy-mm-dd */
+  work_date: string
+  /** 关联任务 ID；任务删除后为 null */
+  todo_id: string | null
+  /** 工作内容 */
+  content: string
+  /** 投入工时，允许一位小数 */
+  hours: number
+  created_at: string
+  updated_at: string
+}
+
+/** 新增 / 编辑工作日志表单提交的字段 */
+export interface WorkLogDraft {
+  work_date: string
+  todo_id: string | null
+  content: string
+  hours: number
+}
+
 /** 进度可选项，与原 Excel 的下拉列表保持一致 */
 export const PROGRESS_OPTIONS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 

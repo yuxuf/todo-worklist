@@ -12,6 +12,8 @@
 | 快速筛选 | 关键词搜索（标题/内容/来源）、按来源筛选、按状态筛选（未开始/进行中/已完成） |
 | 排序 | 按序号 / 日期 / 进度 / 更新时间 |
 | 统计 | 总数、进行中、已完成、逾期（日期早于今天且未完成） |
+| 工作日志 | 按日期登记工作内容、投入工时和关联任务，支持新增 / 编辑 / 删除、筛选及分页（每页 10/20/50 条） |
+| 统计看板 | 日/周/月/累计工时、近 14 天趋势、任务状态分布、来源工时分布、最近日志 |
 | 多端同步 | 数据存在云端，电脑改完手机刷新即可看到 |
 | 响应式 | 桌面端表格视图，手机端自动切换为卡片视图 |
 
@@ -24,12 +26,16 @@
 ├── vite.config.ts
 ├── .env.example            # 环境变量样例（复制为 .env 后填入）
 ├── supabase/
-│   ├── schema.sql          # 建表 + 权限 + RLS 策略
+│   ├── schema.sql          # todos / work_logs 建表 + 权限 + RLS 策略
 │   └── seed.sql            # 原 Excel 的 3 条示例数据
 └── src/
     ├── main.tsx
-    ├── App.tsx             # 列表、筛选、排序、增删改
-    ├── components/TodoForm.tsx  # 新增/编辑弹窗表单
+    ├── App.tsx             # 视图切换与数据读写
+    ├── components/
+    │   ├── TodoForm.tsx          # 新增/编辑任务弹窗
+    │   ├── WorkLogForm.tsx       # 新增/编辑工作日志弹窗
+    │   ├── WorkLogPanel.tsx      # 日志列表与筛选
+    │   └── Dashboard.tsx         # 统计看板
     ├── supabase.ts         # Supabase 客户端
     ├── styles.css          # 响应式样式
     └── types.ts            # 类型与常量
@@ -56,7 +62,7 @@ npm run dev
 
 1. 打开 https://supabase.com → 注册（GitHub / 邮箱均可）→ **New project**。
 2. 记下 **Database Password**（保存好，后续要用），其余设置保持默认，等待 1–2 分钟创建完成。
-3. **建表**：左侧菜单 → **SQL Editor** → **New query** → 粘贴 `supabase/schema.sql` 的全部内容 → 点右下角 **Run**。
+3. **建表**：左侧菜单 → **SQL Editor** → **New query** → 粘贴 `supabase/schema.sql` 的全部内容 → 点右下角 **Run**。已有旧库时同样重新执行一次，脚本会自动补充 `work_logs` 表，不会覆盖原有任务数据。
 4. **写入示例数据（可选）**：同样在 SQL Editor 中粘贴 `supabase/seed.sql` 并执行，即可看到原表中的 3 条任务。
 5. **取地址和密钥**：左侧菜单 → **Project Settings** → **API**：
    - `Project URL` → 填入 `.env` 的 `VITE_SUPABASE_URL`
